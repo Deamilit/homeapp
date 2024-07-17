@@ -1,7 +1,6 @@
 <template lang="pug">
-header.container.main-header
+header.main-container.main-header
   NuxtLink.logo(to="/" style="height: 100%;")
-    //- img.header-logo(src="/images/logo.png" alt="Логотип")
     Icon.logo__image(name='ep:home-filled' mode='svg')
 </template>
 

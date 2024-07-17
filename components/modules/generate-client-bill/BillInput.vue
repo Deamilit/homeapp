@@ -1,0 +1,110 @@
+<template lang="pug">
+div
+  el-table(
+    :data='billTable'
+  )
+    el-table-column(label='Название')
+      template(#default='scope')
+        el-select-v2(
+          v-model='billRaw[scope.$index].name'
+          :options='productNamesOptions'
+          placeholder='Название продукта'
+          filterable
+        )
+    el-table-column(label='Вес / количество')
+      template(#default='scope')
+        el-input-number(
+          v-model='billRaw[scope.$index].weight'
+          :min='0'
+        )
+    el-table-column(prop='price' label='Цена')
+    el-table-column(label='Действия')
+      template(#default='scope')
+        el-tooltip(
+          content='Удалить'
+          placement='bottom-end'
+          :show-after='500'
+        )
+          el-button(
+            @click='removeBillRow(scope.$index)'
+            type="danger"
+            circle
+          )
+            template(#icon)
+              Icon(name='ep:delete' mode='svg' style='color: #fff;')
+
+  el-button.w-full.mt-2(@click='addBillRow')
+    Icon.mr-1(name='ep:circle-plus-filled' style='color: green;' mode='svg')
+    span Добавить
+</template>
+
+<script lang="ts" setup>
+type Product = {
+  name: string;
+  weight: number;
+  price: number;
+};
+
+interface Props {
+  products: Product[];
+}
+
+const props = defineProps<Props>();
+const emit = defineEmits<{
+  update: [bill: Product[]];
+}>();
+
+const products = toRef(() => props.products);
+const { productNamesOptions } = useProducts(products);
+const { billRaw, billTable, addBillRow, removeBillRow } =
+  useBillTable(products);
+
+// Composables
+
+function useProducts(products: Ref<Product[]>) {
+  const productNames = computed(() => products.value?.map((p) => p.name) ?? []);
+
+  const productNamesOptions = computed(() => {
+    const products = productNames.value.map((x) =>
+      singleValueManyKeys(['label', 'value'], x)
+    );
+
+    return [...products, singleValueManyKeys(['label', 'value'], 'Прочее')];
+  });
+
+  return {
+    productNames,
+    productNamesOptions,
+  };
+}
+
+function useBillTable(products: Ref<Product[]>) {
+  const emptyBillRow = () => ({
+    name: '',
+    weight: 0,
+  });
+
+  const {
+    list: billRaw,
+    appendEmpty: addBillRow,
+    remove: removeBillRow,
+  } = listCrud([], {
+    getEmpty: emptyBillRow,
+  });
+
+  const billTable = computed(() =>
+    billRaw.value.map((x) => {
+      const targetProduct = products.value.find((p) => p.name === x.name);
+      const price =
+        targetProduct === undefined
+          ? 0
+          : (targetProduct.price * x.weight) / targetProduct.weight;
+      return Object.assign({}, x, { price });
+    })
+  );
+
+  watch(billTable, (x) => emit('update', x));
+
+  return { billRaw, billTable, addBillRow, removeBillRow };
+}
+</script>

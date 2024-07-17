@@ -1,10 +1,5 @@
 <template lang="pug">
 AppHeader
-main.container.main-container
+main.main-container.mt-8
   slot
 </template>
-
-<style lang="sass" scoped>
-.main-container
-  margin-top: $min-content-margin
-</style>
