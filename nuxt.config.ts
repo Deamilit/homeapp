@@ -30,5 +30,43 @@ export default defineNuxtConfig({
       title: 'Homeapp',
       link: [{ rel: 'icon', href: '/favicon.svg' }],
     },
-  }
+  },
+  imports: {
+    dirs: ['utils/math'],
+    presets: [
+      {
+        from: 'fp-ts/function',
+        imports: ['flow', 'pipe'],
+      },
+      {
+        from: 'fp-ts/ReadonlyArray',
+        imports: ['map', 'append', 'findFirst', 'reduce'],
+      },
+      {
+        from: 'fp-ts/Record',
+        imports: ['lookup'],
+      },
+      {
+        from: 'fp-ts/Option',
+        imports: [
+          'getOrElse',
+          'toUndefined',
+          'toNullable',
+          'fromNullable',
+          {
+            name: 'map',
+            as: 'optionMap',
+          },
+        ],
+      },
+      {
+        from: 'monocle-ts',
+        imports: ['Lens'],
+      },
+      {
+        from: 'spectacles-ts',
+        imports: ['get', 'set', 'upsert'],
+      },
+    ],
+  },
 });

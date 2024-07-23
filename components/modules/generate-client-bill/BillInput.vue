@@ -51,7 +51,7 @@ interface Props {
 
 const props = defineProps<Props>();
 const emit = defineEmits<{
-  update: [bill: Product[]];
+  update: [bill: readonly Product[]];
 }>();
 
 const products = toRef(() => props.products);
@@ -62,15 +62,18 @@ const { billRaw, billTable, addBillRow, removeBillRow } =
 // Composables
 
 function useProducts(products: Ref<Product[]>) {
-  const productNames = computed(() => products.value?.map((p) => p.name) ?? []);
+  const productNames = computedFrom(
+    products,
+    map(get('name'))
+  );
 
-  const productNamesOptions = computed(() => {
-    const products = productNames.value.map((x) =>
-      singleValueManyKeys(['label', 'value'], x)
-    );
-
-    return [...products, singleValueManyKeys(['label', 'value'], 'Прочее')];
-  });
+  const productNamesOptions = computedFrom(
+    productNames,
+    flow(
+      map(singleValueManyKeys(['label', 'value'])),
+      append(singleValueManyKeys(['label', 'value'])('Прочее'))
+    )
+  );
 
   return {
     productNames,
@@ -92,15 +95,18 @@ function useBillTable(products: Ref<Product[]>) {
     getEmpty: emptyBillRow,
   });
 
-  const billTable = computed(() =>
-    billRaw.value.map((x) => {
-      const targetProduct = products.value.find((p) => p.name === x.name);
-      const price =
-        targetProduct === undefined
-          ? 0
-          : (targetProduct.price * x.weight) / targetProduct.weight;
-      return Object.assign({}, x, { price });
-    })
+  const billTable = computedFrom(
+    billRaw,
+    map((b) =>
+      pipe(
+        products.value,
+        findFirst<{ name: string }>((p) => p.name === b.name),
+        optionMap((p) => (p.price * b.weight) / p.weight),
+        getOrElse(() => 0),
+        (p) => Lens.fromProp<Product>()('price').set(p)(b as Product)
+        // p => set('price', p, b)
+      )
+    )
   );
 
   watch(billTable, (x) => emit('update', x));

@@ -9,7 +9,7 @@ div(ref='previewContainer')
     )
       el-table-column(label='Название' prop='name')
       el-table-column(label='Вес (граммы) / количество' prop='weight')
-      el-table-column(label='Стоимость' prop='price')
+      el-table-column(label='Стоимость (ARS)' prop='price')
 
   div.mt-6
     h2.mb-4 Работа
@@ -42,7 +42,7 @@ div(ref='previewContainer')
 
 <script lang="ts" setup>
 import { toJpeg } from 'html-to-image';
-import type { TableInstance, TableColumnCtx } from 'element-plus';
+import type { TableColumnCtx } from 'element-plus';
 
 type Product = {
   name: string;
@@ -72,28 +72,36 @@ const props = withDefaults(defineProps<Props>(), {
 const previewContainer = ref<HTMLElement | null>(null);
 const imageUrl = ref('');
 
-const work = computed(() =>
-  props.work
-    ? {
-        price: props.work.price,
-        time: props.work.time,
-        cost: Math.round(10 * props.work.price * props.work.time) / 10,
-      }
-    : null
+const work = computedFrom(
+  toRef(() => props.work),
+  nullChecker(
+    (x) => pipe(x, upsert('', 'cost', roundTo(x.price * x.time, 1))),
+    () => null
+  )
 );
 
-const productsTotal = computed(() =>
-  Math.round(props.products.reduce((acc, x) => x.price + acc, 0))
+const productsTotal = computedFrom(
+  toRef(() => props.products),
+  flow(
+    reduce(0, (acc, x) => x.price + acc),
+    Math.round
+  )
 );
 
-const productsTotalUsd = computed(() =>
-  props.exchangeRate
-    ? Math.round((10 * productsTotal.value) / props.exchangeRate) / 10
-    : 0
+const productsTotalUsd = computedFrom(
+  toRef(() => props.exchangeRate),
+  nullChecker(
+    (r) => roundTo(productsTotal.value / r, 1),
+    () => 0
+  )
 );
 
-const total = computed(() =>
-  work.value ? productsTotalUsd.value + work.value.cost : productsTotal.value
+const total = computedFrom(
+  work,
+  nullChecker(
+    (w) => productsTotalUsd.value + w.cost,
+    () => productsTotal.value
+  )
 );
 
 interface SummaryMethodProps<T = Product> {
@@ -101,6 +109,9 @@ interface SummaryMethodProps<T = Product> {
   data: T[];
 }
 const getSummary = ({ columns }: SummaryMethodProps) => {
+  const totalWithUsd = (xArs: number, xUsd: number) =>
+    h('div', [h('div', [xArs]), h('div', [`(${xUsd}$)`])]);
+
   return columns.map((column) => {
     switch (column.property) {
       case 'name':
@@ -109,10 +120,7 @@ const getSummary = ({ columns }: SummaryMethodProps) => {
         const result =
           props.currency === 'ars' || props.exchangeRate === undefined
             ? productsTotal.value
-            : h('div', [
-                h('div', [productsTotal.value]),
-                h('div', [`(${productsTotalUsd.value}$)`]),
-              ]);
+            : totalWithUsd(productsTotal.value, productsTotalUsd.value);
         return result;
       default:
         return '';
