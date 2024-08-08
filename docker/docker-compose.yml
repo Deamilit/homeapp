@@ -1,0 +1,8 @@
+services:
+  homeapp:
+    env_file: "../.env"
+    build:
+      context: ../
+      dockerfile: docker/dockerfile
+    ports:
+      - "1234:3000"

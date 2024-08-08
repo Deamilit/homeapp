@@ -22,8 +22,9 @@ export default defineNuxtConfig({
     },
   },
   runtimeConfig: {
-    notionKey: process.env.NOTION_API_KEY,
-    notionDatabaseId: process.env.NOTION_DB_ID,
+    notionKey: process.env.NUXT_NOTION_KEY,
+    notionProductsDatabaseId: process.env.NUXT_NOTION_PRODUCTS_DATABASE_ID,
+    notionDishesDatabaseId: process.env.NUXT_NOTION_DISHES_DATABASE_ID,
   },
   app: {
     head: {
@@ -36,11 +37,15 @@ export default defineNuxtConfig({
     presets: [
       {
         from: 'fp-ts/function',
-        imports: ['flow', 'pipe'],
+        imports: ['flow', 'pipe', 'constant'],
       },
       {
         from: 'fp-ts/ReadonlyArray',
-        imports: ['map', 'append', 'findFirst', 'reduce'],
+        imports: ['map', 'append', 'findFirst', 'reduce', 'compact'],
+      },
+      {
+        from: 'fp-ts/Array',
+        imports: ['sortBy'],
       },
       {
         from: 'fp-ts/Record',
@@ -50,6 +55,7 @@ export default defineNuxtConfig({
         from: 'fp-ts/Option',
         imports: [
           'getOrElse',
+          'orElse',
           'toUndefined',
           'toNullable',
           'fromNullable',
@@ -57,15 +63,40 @@ export default defineNuxtConfig({
             name: 'map',
             as: 'optionMap',
           },
+          {
+            name: 'flatMap',
+            as: 'optionFlatMap'
+          },
+          {
+            name: 'filterMap',
+            as: 'optionFilterMap'
+          }
         ],
       },
       {
-        from: 'monocle-ts',
-        imports: ['Lens'],
+        from: 'fp-ts/string',
+        imports: [
+          {
+            name: 'Ord',
+            as: 'stringOrd',
+          },
+        ],
+      },
+      {
+        from: 'fp-ts/Ord',
+        imports: ['contramap']
+      },
+      {
+        from: 'fp-ts-std/Array',
+        imports: ['sum']
+      },
+      {
+        from: 'fp-ts-std/Function',
+        imports: ['ifElse']
       },
       {
         from: 'spectacles-ts',
-        imports: ['get', 'set', 'upsert'],
+        imports: ['get', 'set', 'upsert', 'modify'],
       },
     ],
   },

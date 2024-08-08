@@ -1,20 +1,19 @@
 <template lang="pug">
 div
-  el-table(
-    :data='billTable'
-  )
+  h2.mb-4 Блюда
+  el-table(:data='billTable')
     el-table-column(label='Название')
       template(#default='scope')
         el-select-v2(
           v-model='billRaw[scope.$index].name'
-          :options='productNamesOptions'
-          placeholder='Название продукта'
+          :options='dishesNamesOptions'
+          placeholder='Название блюда'
           filterable
         )
-    el-table-column(label='Вес / количество')
+    el-table-column(label='Порции')
       template(#default='scope')
         el-input-number(
-          v-model='billRaw[scope.$index].weight'
+          v-model='billRaw[scope.$index].portions'
           :min='0'
         )
     el-table-column(prop='price' label='Цена')
@@ -39,52 +38,47 @@ div
 </template>
 
 <script lang="ts" setup>
-type Product = {
+type Dish = {
   name: string;
-  weight: number;
+  portions: number;
   price: number;
 };
 
-interface Props {
-  products: Product[];
-}
+type Props = {
+  dishes?: Dish[];
+};
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+  dishes: () => [] as Dish[],
+});
 const emit = defineEmits<{
-  update: [bill: readonly Product[]];
+  update: [bill: readonly Dish[]];
 }>();
 
-const products = toRef(() => props.products);
-const { productNamesOptions } = useProducts(products);
-const { billRaw, billTable, addBillRow, removeBillRow } =
-  useBillTable(products);
+const dishes = toRef(() => props.dishes);
+const { dishesNamesOptions } = useDishes(dishes);
+const { billRaw, billTable, addBillRow, removeBillRow } = useBillTable(dishes);
 
 // Composables
 
-function useProducts(products: Ref<Product[]>) {
-  const productNames = computedFrom(
-    products,
-    map(get('name'))
-  );
+function useDishes(dishes: Ref<Dish[]>) {
+  const dishesNames = computedFrom(dishes, get('[]>.name'));
 
-  const productNamesOptions = computedFrom(
-    productNames,
-    flow(
-      map(singleValueManyKeys(['label', 'value'])),
-      append(singleValueManyKeys(['label', 'value'])('Прочее'))
-    )
+  const dishesNamesOptions = computedFrom(
+    dishesNames,
+    map(singleValueManyKeys(['label', 'value']))
   );
 
   return {
-    productNames,
-    productNamesOptions,
+    dishesNames,
+    dishesNamesOptions,
   };
 }
 
-function useBillTable(products: Ref<Product[]>) {
-  const emptyBillRow = () => ({
+function useBillTable(dishes: Ref<Dish[]>) {
+  const getEmpty = () => ({
     name: '',
-    weight: 0,
+    portions: 1,
   });
 
   const {
@@ -92,25 +86,32 @@ function useBillTable(products: Ref<Product[]>) {
     appendEmpty: addBillRow,
     remove: removeBillRow,
   } = listCrud([], {
-    getEmpty: emptyBillRow,
+    getEmpty,
   });
 
   const billTable = computedFrom(
     billRaw,
     map((b) =>
       pipe(
-        products.value,
+        dishes.value,
         findFirst<{ name: string }>((p) => p.name === b.name),
-        optionMap((p) => (p.price * b.weight) / p.weight),
+        optionMap((p) => (p.price * b.portions) / p.portions),
         getOrElse(() => 0),
-        (p) => Lens.fromProp<Product>()('price').set(p)(b as Product)
-        // p => set('price', p, b)
+        ceilTo(-2),
+        (price) => Object.assign({}, b, { price })
       )
     )
   );
 
   watch(billTable, (x) => emit('update', x));
 
-  return { billRaw, billTable, addBillRow, removeBillRow };
+  return {
+    billRaw,
+    billTable,
+    addBillRow,
+    removeBillRow,
+  };
 }
 </script>
+
+<style lang="sass" scoped></style>

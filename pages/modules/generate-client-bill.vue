@@ -32,14 +32,20 @@ el-tabs(v-model='tab')
           placeholder='Время'
         )
 
-      ModulesGenerateClientBillInput.mt-8(
-        :products='products'
-        @update='form.tableResult = $event'
+      ModulesGenerateClientBillProductsInput.mt-8(
+        :products='foodVariants.products'
+        @update='form.products = $event'
+      )
+
+      ModulesGenerateClientBillDishesInput.mt-6(
+        :dishes='foodVariants.dishes'
+        @update='form.dishes = $event'
       )
       
   el-tab-pane(label='Предварительный просмотр' name='preview')
     ModulesGenerateClientBillPreview(
-      :products='form.tableResult'
+      :products='form.products'
+      :dishes='form.dishes'
       :work='{ time: form.workTime, price: form.workPrice }'
       :currency='form.currency'
       :exchange-rate='form.exchangeRate'
@@ -48,11 +54,20 @@ el-tabs(v-model='tab')
 </template>
 
 <script lang="ts" setup>
-const { data: products } = useLazyFetch(
+const sortFoodByName = sortBy([
+  contramap((x: { name: string }) => x.name)(stringOrd),
+]);
+
+const { data: foodVariants } = useLazyFetch(
   '/api/modules/generate-client-bill/data',
   {
     default: () => [],
-    transform: (x) => x.slice().sort((x, y) => (x.name < y.name ? -1 : 1)),
+    transform: (foodVariants) =>
+      pipe(
+        foodVariants,
+        modify('products', sortFoodByName),
+        modify('dishes', sortFoodByName)
+      ),
   }
 );
 
@@ -63,7 +78,8 @@ const form = ref({
   exchangeRate: 0,
   workTime: 0,
   workPrice: 9,
-  tableResult: [],
+  products: [],
+  dishes: [],
   currency: 'usd',
 });
 

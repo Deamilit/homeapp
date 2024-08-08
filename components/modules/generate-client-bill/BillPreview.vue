@@ -1,27 +1,35 @@
 <template lang="pug">
 div(ref='previewContainer')
-  div
-    h2.mb-4 Продукты
-    el-table(
+  div(v-if='props.products.length > 0')
+    h2 Продукты
+    el-table.mt-2(
       :data='props.products'
       show-summary
-      :summary-method='getSummary'
+      :summary-method='getSummary("products")'
     )
       el-table-column(label='Название' prop='name')
       el-table-column(label='Вес (граммы) / количество' prop='weight')
       el-table-column(label='Стоимость (ARS)' prop='price')
 
-  div.mt-6
-    h2.mb-4 Работа
-    el-table(
-      v-if='work'
-      :data='[work]'
+  div.mt-6(v-if='props.dishes.length > 0')
+    h2 Блюда
+    el-table.mt-2(
+      :data='props.dishes'
+      show-summary
+      :summary-method='getSummary("dishes")'
     )
+      el-table-column(label='Название' prop='name')
+      el-table-column(label='Порции' prop='portions')
+      el-table-column(label='Стоимость (ARS)' prop='price')
+
+  div.mt-6(v-if='work && work.cost > 0')
+    h2 Работа
+    el-table.mt-2( :data='[work]')
       el-table-column(label='Стоимость часа ($)' prop='price')
       el-table-column(label='Время (часов)' prop='time')
       el-table-column(label='Итого ($)' prop='cost')
 
-  p.mt-5(v-if='work')
+  p.mt-6(v-if='work')
     b Итого: 
     span {{ total }}$
 
@@ -50,6 +58,12 @@ type Product = {
   price: number;
 };
 
+type Dish = {
+  name: string;
+  portions: number;
+  price: number;
+};
+
 type Work = {
   time: number;
   price: number;
@@ -57,6 +71,7 @@ type Work = {
 
 interface Props {
   products?: Product[];
+  dishes?: Dish[];
   work?: Work;
   currency?: 'ars' | 'usd';
   exchangeRate?: number;
@@ -66,6 +81,7 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   isShowed: true,
   products: () => [] as Product[],
+  dishes: () => [] as Dish[],
   currency: 'usd',
 });
 
@@ -74,81 +90,107 @@ const imageUrl = ref('');
 
 const work = computedFrom(
   toRef(() => props.work),
-  nullChecker(
-    (x) => pipe(x, upsert('', 'cost', roundTo(x.price * x.time, 1))),
-    () => null
+  whenValue((x) => Object.assign({}, x, { cost: x.price * x.time }))
+);
+
+const exchangeRate = toRef(() => props.exchangeRate);
+
+const { ars: productsTotalArs, usd: productsTotalUsd } = useTableTotal({
+  target: toRef(() => props.products),
+  exchangeRate,
+  precision: 1,
+});
+
+const { ars: dishesTotalArs, usd: dishesTotalUsd } = useTableTotal({
+  target: toRef(() => props.dishes),
+  exchangeRate,
+  precision: 2,
+});
+
+const total = computed(() =>
+  pipe(
+    [productsTotalUsd.value, dishesTotalUsd.value, work.value?.cost],
+    map(fromNullable),
+    compact,
+    sum,
+    roundTo(2)
   )
 );
 
-const productsTotal = computedFrom(
-  toRef(() => props.products),
-  flow(
-    reduce(0, (acc, x) => x.price + acc),
-    Math.round
-  )
-);
-
-const productsTotalUsd = computedFrom(
-  toRef(() => props.exchangeRate),
-  nullChecker(
-    (r) => roundTo(productsTotal.value / r, 1),
-    () => 0
-  )
-);
-
-const total = computedFrom(
-  work,
-  nullChecker(
-    (w) => productsTotalUsd.value + w.cost,
-    () => productsTotal.value
-  )
-);
-
-interface SummaryMethodProps<T = Product> {
-  columns: TableColumnCtx<T>[];
-  data: T[];
+interface SummaryMethodProps<P = Product> {
+  columns: TableColumnCtx<P>[];
+  data: P[];
 }
-const getSummary = ({ columns }: SummaryMethodProps) => {
-  const totalWithUsd = (xArs: number, xUsd: number) =>
-    h('div', [h('div', [xArs]), h('div', [`(${xUsd}$)`])]);
+const getSummary =
+  (name: 'products' | 'dishes') =>
+  ({ columns }: SummaryMethodProps) => {
+    const totalWithUsd = (xArs: number, xUsd: number) =>
+      h('div', [h('div', [xArs]), h('div', [`(${xUsd} $)`])]);
 
-  return columns.map((column) => {
-    switch (column.property) {
-      case 'name':
-        return 'Итого';
-      case 'price':
-        const result =
-          props.currency === 'ars' || props.exchangeRate === undefined
-            ? productsTotal.value
-            : totalWithUsd(productsTotal.value, productsTotalUsd.value);
-        return result;
-      default:
-        return '';
-    }
-  });
-};
+    const [totalArs, totalUsd] =
+      name === 'products'
+        ? [productsTotalArs.value, productsTotalUsd.value]
+        : [dishesTotalArs.value, dishesTotalUsd.value];
 
-watch(
-  () => [props.products, props.isShowed],
-  async () => {
-    if (previewContainer.value === null || !props.isShowed) return;
-
-    const url = await toJpeg(previewContainer.value, {
-      fontEmbedCSS: '',
-      width: 500,
-      height: 500,
-      // canvasWidth: 1800,
-      // canvasHeight: 700,
-      backgroundColor: '#fff',
-      style: { display: 'block' },
-    }).catch((err) => {
-      ElMessage.error(`Что-то пошло не так: ${err.toString()}`);
-      return '';
+    return columns.map((column) => {
+      switch (column.property) {
+        case 'name':
+          return 'Итого';
+        case 'price':
+          const result =
+            props.currency === 'ars' || props.exchangeRate === undefined
+              ? totalArs
+              : totalWithUsd(totalArs, totalUsd);
+          return result;
+        default:
+          return '';
+      }
     });
+  };
 
-    imageUrl.value = url;
-  }
-);
+// watch(
+//   () => [props.products, props.isShowed],
+//   async () => {
+//     if (previewContainer.value === null || !props.isShowed) return;
+
+//     const url = await toJpeg(previewContainer.value, {
+//       fontEmbedCSS: '',
+//       width: 500,
+//       height: 500,
+//       // canvasWidth: 1800,
+//       // canvasHeight: 700,
+//       backgroundColor: '#fff',
+//       style: { display: 'block' },
+//     }).catch((err) => {
+//       ElMessage.error(`Что-то пошло не так: ${err.toString()}`);
+//       return '';
+//     });
+
+//     imageUrl.value = url;
+//   }
+// );
+
+// Composables
+
+interface useTableTotalParams {
+  target: Ref<Array<{ price: number }>>;
+  exchangeRate: Ref<number | null | undefined>;
+  precision: number;
+}
+function useTableTotal({
+  target,
+  exchangeRate,
+  precision,
+}: useTableTotalParams) {
+  const ars = computedFrom(target, flow(get('[]>.price'), sum, Math.round));
+
+  const usd = computedFrom(
+    exchangeRate,
+    zeroChecker((r) => roundTo(ars.value / r, precision), constant(0))
+  );
+
+  return { ars, usd };
+}
 </script>
 
 <style lang="sass" scoped>

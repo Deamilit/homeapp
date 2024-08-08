@@ -14,24 +14,22 @@
     "@element-plus/nuxt": "^1.0.9",
     "@notionhq/client": "^2.2.15",
     "@nuxt/fonts": "^0.7.1",
-    "@nuxt/icon": "^1.0.0",
-    "@nuxtjs/tailwindcss": "^6.12.0",
-    "element-plus": "^2.7.6",
-    "fp-ts": "^2.16.8",
+    "@nuxt/icon": "^1.3.1",
+    "@nuxtjs/tailwindcss": "^6.12.1",
+    "element-plus": "^2.7.7",
+    "fp-ts": "^2.16.9",
+    "fp-ts-std": "^0.19.1",
     "html-to-image": "^1.11.11",
-    "jsonpath": "^1.1.1",
-    "monocle-ts": "^2.3.13",
     "normalize.css": "^8.0.1",
-    "nuxt": "^3.12.3",
+    "nuxt": "^3.12.4",
     "spectacles-ts": "^1.0.7",
     "vue": "latest"
   },
   "devDependencies": {
     "@iconify-json/ep": "^1.1.15",
-    "@types/jsonpath": "^0.2.4",
     "pug": "^3.0.3",
-    "sass": "^1.77.6",
-    "typescript": "^5.5.3",
+    "sass": "1.77.6",
+    "typescript": "^5.5.4",
     "vue-tsc": "^1.*"
   }
 }
