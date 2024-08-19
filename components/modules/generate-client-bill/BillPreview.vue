@@ -186,7 +186,7 @@ function useTableTotal({
 
   const usd = computedFrom(
     exchangeRate,
-    zeroChecker((r) => roundTo(ars.value / r, precision), constant(0))
+    zeroChecker((r) => roundTo(precision)(ars.value / r), constant(0))
   );
 
   return { ars, usd };
