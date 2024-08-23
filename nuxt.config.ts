@@ -1,5 +1,9 @@
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
+  extends: ['./layers/auth'],
   compatibilityDate: '2024-04-03',
   devtools: { enabled: true },
   modules: [
@@ -25,6 +29,7 @@ export default defineNuxtConfig({
     notionKey: process.env.NUXT_NOTION_KEY,
     notionProductsDatabaseId: process.env.NUXT_NOTION_PRODUCTS_DATABASE_ID,
     notionDishesDatabaseId: process.env.NUXT_NOTION_DISHES_DATABASE_ID,
+    logsDir: join(dirname(fileURLToPath(import.meta.url)), './logs'),
   },
   app: {
     head: {
@@ -65,12 +70,12 @@ export default defineNuxtConfig({
           },
           {
             name: 'flatMap',
-            as: 'optionFlatMap'
+            as: 'optionFlatMap',
           },
           {
             name: 'filterMap',
-            as: 'optionFilterMap'
-          }
+            as: 'optionFilterMap',
+          },
         ],
       },
       {
@@ -84,15 +89,15 @@ export default defineNuxtConfig({
       },
       {
         from: 'fp-ts/Ord',
-        imports: ['contramap']
+        imports: ['contramap'],
       },
       {
         from: 'fp-ts-std/Array',
-        imports: ['sum']
+        imports: ['sum'],
       },
       {
         from: 'fp-ts-std/Function',
-        imports: ['ifElse']
+        imports: ['ifElse'],
       },
       {
         from: 'spectacles-ts',

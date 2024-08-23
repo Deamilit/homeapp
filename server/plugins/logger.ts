@@ -1,0 +1,45 @@
+import { createLogger, format } from 'winston';
+import DailyRotateFile from 'winston-daily-rotate-file';
+
+export default defineNitroPlugin((nitroApp) => {
+  const { logsDir } = useRuntimeConfig();
+
+  const logger = createLogger({
+    level: 'info',
+    format: format.json(),
+    transports: [
+      new DailyRotateFile({
+        dirname: logsDir,
+        filename: '%DATE%.log',
+        datePattern: 'YYYY-MM-DD',
+        maxSize: '20m',
+      }),
+    ],
+  });
+
+  nitroApp.hooks.hook('afterResponse', async (event) => {
+    const status = event.node.res.statusCode;
+    if (status >= 200 && status < 300) return;
+
+    const message = event.node.res.statusMessage;
+    const logLevel =
+      status >= 400 && status < 500
+        ? 'warn'
+        : status >= 500 && status < 600
+        ? 'error'
+        : 'info';
+
+    const user = await getUserBySession(event);
+
+    type Meta = {
+      status: number;
+      username?: string;
+    }
+    const meta: Meta = { status };
+    if (user !== undefined) {
+      meta.username = user.username
+    }
+
+    logger.log(logLevel, message, meta);
+  });
+});
