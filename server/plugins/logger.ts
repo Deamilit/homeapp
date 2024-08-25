@@ -17,6 +17,22 @@ export default defineNitroPlugin((nitroApp) => {
     ],
   });
 
+  type Meta = {
+    status: number;
+    username?: string;
+  };
+
+  nitroApp.hooks.hook('error', async (error, { event }) => {
+    const user =
+      event !== undefined ? await getUserBySession(event) : undefined;
+
+    const meta: Meta = { status: 500 };
+    if (user !== undefined) {
+      meta.username = user.username;
+    }
+    logger.log('error', error.message, meta);
+  });
+
   nitroApp.hooks.hook('afterResponse', async (event) => {
     const status = event.node.res.statusCode;
     if (status >= 200 && status < 300) return;
@@ -31,13 +47,9 @@ export default defineNitroPlugin((nitroApp) => {
 
     const user = await getUserBySession(event);
 
-    type Meta = {
-      status: number;
-      username?: string;
-    }
     const meta: Meta = { status };
     if (user !== undefined) {
-      meta.username = user.username
+      meta.username = user.username;
     }
 
     logger.log(logLevel, message, meta);

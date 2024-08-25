@@ -1,6 +1,6 @@
-ARG NODE_VERSION=20.9.0
+ARG NODE_VERSION=22.6.0
 
-FROM node:${NODE_VERSION} as base
+FROM node:${NODE_VERSION} AS base
 
 ARG PORT=3000
 
@@ -9,7 +9,7 @@ ARG PORT=3000
 WORKDIR /src
 
 # Build
-FROM base as build
+FROM base AS build
 
 COPY --link package.json yarn.lock .
 RUN yarn install

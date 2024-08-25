@@ -1,6 +1,5 @@
 import { hash, randomUUID } from 'node:crypto';
 
-
 interface Body {
   username?: string;
   password?: string;
@@ -17,17 +16,15 @@ export default defineEventHandler(async (event) => {
   const user = users.find((u) => u.username === username);
 
   if (!user) {
-    throw createError({
-      statusCode: 404,
-      statusMessage: `User with username ${username} is undefined`,
-    });
+    return setResponseStatus(
+      event,
+      404,
+      `User with username ${username} is undefined`
+    );
   }
 
   if (user.password !== hashedPassword) {
-    throw createError({
-      statusCode: 401,
-      statusMessage: 'Invalid password',
-    });
+    return setResponseStatus(event, 401, 'Invalid password');
   }
 
   const newSession = {
