@@ -9,6 +9,8 @@ div(ref='previewContainer')
     )
       el-table-column(label='Название' prop='name')
       el-table-column(label='Вес (граммы) / количество' prop='weight')
+        //- template(#default='scope')
+        //-   span(v-if='scope.row.weight !== undefined') {{ scope.row.weight }}
       el-table-column(label='Стоимость (ARS)' prop='price')
 
   div.mt-6(v-if='props.dishes.length > 0')
@@ -54,7 +56,7 @@ import type { TableColumnCtx } from 'element-plus';
 
 type Product = {
   name: string;
-  weight: number;
+  weight?: number;
   price: number;
 };
 

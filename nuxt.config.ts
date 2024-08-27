@@ -42,7 +42,7 @@ export default defineNuxtConfig({
     presets: [
       {
         from: 'fp-ts/function',
-        imports: ['flow', 'pipe', 'constant'],
+        imports: ['flow', 'pipe', 'constant', 'identity'],
       },
       {
         from: 'fp-ts/ReadonlyArray',
@@ -92,8 +92,12 @@ export default defineNuxtConfig({
         imports: ['contramap'],
       },
       {
-        from: 'fp-ts-std/Array',
+        from: 'fp-ts-std/ReadonlyArray',
         imports: ['sum'],
+      },
+      {
+        from: 'fp-ts-std/ReadonlyRecord',
+        imports: ['pick']
       },
       {
         from: 'fp-ts-std/Function',

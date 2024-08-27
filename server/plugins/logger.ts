@@ -6,7 +6,10 @@ export default defineNitroPlugin((nitroApp) => {
 
   const logger = createLogger({
     level: 'info',
-    format: format.json(),
+    format: format.combine(
+      format.timestamp(),
+      format.json()
+    ),
     transports: [
       new DailyRotateFile({
         dirname: logsDir,

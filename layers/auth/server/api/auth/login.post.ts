@@ -7,10 +7,11 @@ interface Body {
 
 export default defineEventHandler(async (event) => {
   const { sessionSalt, usersFile } = useRuntimeConfig(event);
+
   const body = await readBody<Body>(event);
 
   const username = body.username ?? '';
-  const hashedPassword = hash('sha512', body.password ?? '' + sessionSalt);
+  const hashedPassword = hash('sha512', (body.password ?? '') + sessionSalt);
 
   const users = await readJsonFile<User[]>(usersFile, []);
   const user = users.find((u) => u.username === username);

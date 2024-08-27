@@ -16,10 +16,18 @@ div
       el-table-column(label='Вес / количество')
         template(#default='scope')
           el-input-number(
+            v-if='billRaw[scope.$index].name !== "Прочее"'
             v-model='billRaw[scope.$index].weight'
             :min='0'
           )
       el-table-column(prop='price' label='Цена')
+        template(#default='scope')
+          el-input-number(
+            v-if='billRaw[scope.$index].name === "Прочее"'
+            v-model='billRaw[scope.$index].price'
+            :min='0'
+          )
+          span(v-else) {{ scope.row.price }}
       el-table-column(label='Действия')
         template(#default='scope')
           el-tooltip(
@@ -55,7 +63,7 @@ const props = withDefaults(defineProps<Props>(), {
   products: () => [],
 });
 const emit = defineEmits<{
-  update: [bill: readonly Product[]];
+  update: [bill: readonly {name: string; weight?: number; price: number;}[]];
 }>();
 
 const products = toRef(() => props.products);
@@ -80,7 +88,18 @@ function useProducts(products: Ref<Product[]>) {
 }
 
 function useBillTable(products: Ref<Product[]>) {
-  const emptyBillRow = () => ({
+  type ProductRow = {
+    name: string;
+    weight: number;
+  };
+  type OtherRow = {
+    name: 'Прочее';
+    price: number;
+  };
+  type BillRow = ProductRow | OtherRow;
+  const isProduct = (p: BillRow): p is ProductRow => p.name !== 'Прочее';
+
+  const emptyBillRow = (): BillRow => ({
     name: '',
     weight: 0,
   });
@@ -96,14 +115,16 @@ function useBillTable(products: Ref<Product[]>) {
   const billTable = computedFrom(
     billRaw,
     map((b) =>
-      pipe(
-        products.value,
-        findFirst<{ name: string }>((p) => p.name === b.name),
-        optionMap((p) => (p.price * b.weight) / p.weight),
-        getOrElse(() => 0),
-        Math.ceil,
-        (price) => Object.assign({}, b, { price })
-      )
+      isProduct(b)
+        ? pipe(
+            products.value,
+            findFirst<{ name: string }>((p) => p.name === b.name),
+            optionMap((p) => (p.price * b.weight) / p.weight),
+            getOrElse(() => 0),
+            Math.ceil,
+            (price) => Object.assign({}, b, { price })
+          )
+        : b
     )
   );
 
