@@ -1,42 +1,14 @@
 <template lang="pug">
 div(ref='previewContainer')
-  div(v-if='props.products.length > 0')
-    h2 Продукты
-    el-table.mt-2(
-      :data='props.products'
-      show-summary
-      :summary-method='getSummary("products")'
-    )
-      el-table-column(label='Название' prop='name')
-      el-table-column(label='Вес (граммы) / количество' prop='weight')
-        //- template(#default='scope')
-        //-   span(v-if='scope.row.weight !== undefined') {{ scope.row.weight }}
-      el-table-column(label='Стоимость (ARS)' prop='price')
-
-  div.mt-6(v-if='props.dishes.length > 0')
-    h2 Блюда
-    el-table.mt-2(
-      :data='props.dishes'
-      show-summary
-      :summary-method='getSummary("dishes")'
-    )
-      el-table-column(label='Название' prop='name')
-      el-table-column(label='Порции' prop='portions')
-      el-table-column(label='Стоимость (ARS)' prop='price')
-
-  div.mt-6(v-if='work && work.cost > 0')
-    h2 Работа
-    el-table.mt-2( :data='[work]')
-      el-table-column(label='Стоимость часа ($)' prop='price')
-      el-table-column(label='Время (часов)' prop='time')
-      el-table-column(label='Итого ($)' prop='cost')
-
-  p.mt-6(v-if='work')
-    b Итого: 
-    span {{ total }}$
+  el-table.mt-2(
+    :data='tableData'
+  )
+    el-table-column(label='Название' prop='name')
+    el-table-column(label='Количество' prop='quantity')
+    el-table-column(label='Стоимость' prop='price')
 
 //- el-image.preview-image(
-//-   v-if='props.products.length > 0'
+//-   v-if='props.products.length > 0 || props.dishes.length > 0'
 //-   :src='imageUrl'
 //- )
 //-   template(#error)
@@ -119,6 +91,36 @@ const total = computed(() =>
   )
 );
 
+type TotalTable = {
+  name?: string;
+  quantity?: number;
+  price?: number | string;
+};
+const tableData = computed(() =>
+  [
+    // props.products.map(rename('weight', 'quantity')),
+    // props.dishes.map(rename('portions', 'quantity')),
+    props.products.map((x) => Object.assign({}, x, { quantity: x.weight })),
+    props.dishes.map((x) => Object.assign({}, x, { quantity: x.portions })),
+    [
+      {
+        price: `${productsTotalArs.value + dishesTotalArs.value} (${
+          productsTotalUsd.value + dishesTotalUsd.value
+        }$)`,
+      },
+    ],
+    work.value
+      ? [{ name: 'Работа', quantity: work.value.time, price: work.value.cost }]
+      : [],
+    [{ name: 'Итого', price: `${total.value}$` }],
+  ]
+    .filter((xs) => xs.length > 0)
+    .reduce(
+      (acc, xs, index) => (index === 0 ? xs : [...acc, {}, ...xs]),
+      [] as TotalTable[]
+    )
+);
+
 interface SummaryMethodProps<P = Product> {
   columns: TableColumnCtx<P>[];
   data: P[];
@@ -151,11 +153,12 @@ const getSummary =
   };
 
 // watch(
-//   () => [props.products, props.isShowed],
+//   () => Object.entries(props),
 //   async () => {
 //     if (previewContainer.value === null || !props.isShowed) return;
 
 //     const url = await toJpeg(previewContainer.value, {
+//       skipAutoScale: true,
 //       fontEmbedCSS: '',
 //       width: 500,
 //       height: 500,

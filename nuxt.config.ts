@@ -105,7 +105,7 @@ export default defineNuxtConfig({
       },
       {
         from: 'spectacles-ts',
-        imports: ['get', 'set', 'upsert', 'modify'],
+        imports: ['get', 'set', 'upsert', 'modify', 'rename'],
       },
     ],
   },
