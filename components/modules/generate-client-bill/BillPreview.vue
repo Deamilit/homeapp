@@ -72,13 +72,13 @@ const exchangeRate = toRef(() => props.exchangeRate);
 const { ars: productsTotalArs, usd: productsTotalUsd } = useTableTotal({
   target: toRef(() => props.products),
   exchangeRate,
-  precision: 1,
+  precision: 0,
 });
 
 const { ars: dishesTotalArs, usd: dishesTotalUsd } = useTableTotal({
   target: toRef(() => props.dishes),
   exchangeRate,
-  precision: 2,
+  precision: 0,
 });
 
 const total = computed(() =>
@@ -87,7 +87,7 @@ const total = computed(() =>
     map(fromNullable),
     compact,
     sum,
-    roundTo(2)
+    ceilTo(0)
   )
 );
 
@@ -191,7 +191,7 @@ function useTableTotal({
 
   const usd = computedFrom(
     exchangeRate,
-    zeroChecker((r) => roundTo(precision)(ars.value / r), constant(0))
+    zeroChecker((r) => ceilTo(precision)(ars.value / r), constant(0))
   );
 
   return { ars, usd };
