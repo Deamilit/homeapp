@@ -20,6 +20,34 @@ div
     el-table-column(label='Действия')
       template(#default='scope')
         el-tooltip(
+          content='Переместить вверх'
+          placement='bottom-end'
+          :show-after='500'
+        )
+          el-button(
+            @click='moveBillRowBack(scope.$index)'
+            :disabled="scope.$index === 0"
+            type='primary'
+            circle
+          )
+            template(#icon)
+              Icon(name="ep:arrow-up-bold" mode='svg' style='color: #fff;')
+
+        el-tooltip(
+          content='Переместить вниз'
+          placement='bottom-end'
+          :show-after='500'
+        )
+          el-button(
+            @click='moveBillRowForward(scope.$index)'
+            :disabled="scope.$index === billTable.length - 1"
+            type='primary'
+            circle
+          )
+            template(#icon)
+              Icon(name="ep:arrow-down-bold" mode='svg' style='color: #fff;')
+
+        el-tooltip(
           content='Удалить'
           placement='bottom-end'
           :show-after='500'
@@ -57,7 +85,14 @@ const emit = defineEmits<{
 
 const dishes = toRef(() => props.dishes);
 const { dishesNamesOptions } = useDishes(dishes);
-const { billRaw, billTable, addBillRow, removeBillRow } = useBillTable(dishes);
+const {
+  billRaw,
+  billTable,
+  addBillRow,
+  removeBillRow,
+  moveBillRowBack,
+  moveBillRowForward,
+} = useBillTable(dishes);
 
 // Composables
 
@@ -85,6 +120,8 @@ function useBillTable(dishes: Ref<Dish[]>) {
     list: billRaw,
     appendEmpty: addBillRow,
     remove: removeBillRow,
+    moveForward: moveBillRowForward,
+    moveBack: moveBillRowBack,
   } = listCrud([], {
     getEmpty,
   });
@@ -110,6 +147,8 @@ function useBillTable(dishes: Ref<Dish[]>) {
     billTable,
     addBillRow,
     removeBillRow,
+    moveBillRowForward,
+    moveBillRowBack,
   };
 }
 </script>

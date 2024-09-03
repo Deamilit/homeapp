@@ -19,7 +19,7 @@ export const readJsonFile = async <T>(path: string, defaultValue: T) => {
 
 export const readBearerToken = (event: H3Event) => {
   const headers = getRequestHeaders(event);
-  const token = headers.authorization?.startsWith('Bearer ')
+  const token = headers.authorization?.startsWith?.('Bearer ')
     ? headers.authorization.slice(7)
     : undefined;
 

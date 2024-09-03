@@ -31,6 +31,34 @@ div
       el-table-column(label='Действия')
         template(#default='scope')
           el-tooltip(
+            content='Переместить вверх'
+            placement='bottom-end'
+            :show-after='500'
+          )
+            el-button(
+              @click='moveBillRowBack(scope.$index)'
+              :disabled="scope.$index === 0"
+              type='primary'
+              circle
+            )
+              template(#icon)
+                Icon(name="ep:arrow-up-bold" mode='svg' style='color: #fff;')
+
+          el-tooltip(
+            content='Переместить вниз'
+            placement='bottom-end'
+            :show-after='500'
+          )
+            el-button(
+              @click='moveBillRowForward(scope.$index)'
+              :disabled="scope.$index === billTable.length - 1"
+              type='primary'
+              circle
+            )
+              template(#icon)
+                Icon(name="ep:arrow-down-bold" mode='svg' style='color: #fff;')
+
+          el-tooltip(
             content='Удалить'
             placement='bottom-end'
             :show-after='500'
@@ -63,13 +91,19 @@ const props = withDefaults(defineProps<Props>(), {
   products: () => [],
 });
 const emit = defineEmits<{
-  update: [bill: readonly {name: string; weight?: number; price: number;}[]];
+  update: [bill: readonly { name: string; weight?: number; price: number }[]];
 }>();
 
 const products = toRef(() => props.products);
 const { productNamesOptions } = useProducts(products);
-const { billRaw, billTable, addBillRow, removeBillRow } =
-  useBillTable(products);
+const {
+  billRaw,
+  billTable,
+  addBillRow,
+  removeBillRow,
+  moveBillRowForward,
+  moveBillRowBack,
+} = useBillTable(products);
 
 // Composables
 
@@ -108,6 +142,8 @@ function useBillTable(products: Ref<Product[]>) {
     list: billRaw,
     appendEmpty: addBillRow,
     remove: removeBillRow,
+    moveForward: moveBillRowForward,
+    moveBack: moveBillRowBack,
   } = listCrud([], {
     getEmpty: emptyBillRow,
   });
@@ -130,6 +166,13 @@ function useBillTable(products: Ref<Product[]>) {
 
   watch(billTable, (x) => emit('update', x));
 
-  return { billRaw, billTable, addBillRow, removeBillRow };
+  return {
+    billRaw,
+    billTable,
+    addBillRow,
+    removeBillRow,
+    moveBillRowForward,
+    moveBillRowBack,
+  };
 }
 </script>
