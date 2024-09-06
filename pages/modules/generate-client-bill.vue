@@ -1,6 +1,29 @@
 <template lang="pug">
 .pb-5
-  .flex.justify-end
+  .flex.justify-end.items-center.gap-6
+    el-button-group
+      el-button(
+        :loading='saveStatus === "pending"'
+        :disabled='saveStatus === "pending"'
+        type='primary'
+        @click='save'
+      ) 
+        span(v-if='savedId') Перезаписать
+        span(v-else) Сохранить
+        template(#icon)
+          Icon(v-if='savedId' name='ic:baseline-save-as' mode='svg')
+          Icon(v-else name='ic:baseline-save' mode='svg')
+          
+      el-button(
+        v-if='savedId'
+        :loading='saveStatus === "pending"'
+        :disabled='saveStatus === "pending"'
+        type='primary'
+      ) 
+        span Сохранить как новое
+        template(#icon)
+          Icon(name='ic:baseline-post-add' mode='svg')
+
     el-tooltip(
       content="Обновить данные"
       :show-after='500'
@@ -98,6 +121,28 @@ const form = ref({
 
 watch(isArsCurrency, (newIsArsCurrency) => {
   form.value.currency = newIsArsCurrency ? 'ars' : 'usd';
+});
+
+const {
+  data: savedId,
+  execute: save,
+  status: saveStatus,
+} = useFetch('/api/modules/generate-client-bill/save', {
+  method: 'post',
+  immediate: false,
+  body: form,
+  watch: false,
+  onRequestError({ error }) {
+    ElMessage.error(error.toString());
+  },
+  onResponse() {
+    ElMessage.success('Запись успешно сохранена');
+  },
+  onRequest({ options }) {
+    if (savedId.value) {
+      options.query = { id: savedId.value };
+    }
+  },
 });
 
 const tab = ref<'input' | 'preview'>('input');

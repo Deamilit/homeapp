@@ -1,6 +1,8 @@
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
+const rootDir = fileURLToPath(dirname(import.meta.url));
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   extends: ['./layers/auth'],
@@ -29,7 +31,8 @@ export default defineNuxtConfig({
     notionKey: process.env.NUXT_NOTION_KEY,
     notionProductsDatabaseId: process.env.NUXT_NOTION_PRODUCTS_DATABASE_ID,
     notionDishesDatabaseId: process.env.NUXT_NOTION_DISHES_DATABASE_ID,
-    logsDir: join(dirname(fileURLToPath(import.meta.url)), './logs'),
+    logsDir: join(rootDir, './logs'),
+    dataDir: join(rootDir, './.data')
   },
   app: {
     head: {

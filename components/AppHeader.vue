@@ -1,7 +1,7 @@
 <template lang="pug">
 header.main-container.main-header
   NuxtLink.logo(to="/" style="height: 100%;")
-    Icon.logo__image(name='ep:home-filled' mode='svg')
+    Icon.logo__image(name='ic:round-home' mode='svg')
 </template>
 
 <style lang="sass" scoped>

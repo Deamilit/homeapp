@@ -14,7 +14,7 @@ div(ref='previewContainer')
 //-   template(#error)
 //-     .preview-error
 //-       Icon(
-//-         name='ep:warn-triangle-filled' 
+//-         name='ic:round-warning' 
 //-         mode='svg'
 //-         size='3rem'
 //-         style='color'

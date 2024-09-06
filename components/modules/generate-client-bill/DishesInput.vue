@@ -31,7 +31,11 @@ div
             circle
           )
             template(#icon)
-              Icon(name="ep:arrow-up-bold" mode='svg' style='color: #fff;')
+              Icon(
+                name="ic:baseline-arrow-upward" 
+                mode='svg'
+                style='color: #fff;'
+              )
 
         el-tooltip(
           content='Переместить вниз'
@@ -45,7 +49,11 @@ div
             circle
           )
             template(#icon)
-              Icon(name="ep:arrow-down-bold" mode='svg' style='color: #fff;')
+              Icon(
+                name="ic:baseline-arrow-downward" 
+                mode='svg'
+                style='color: #fff;'
+              )
 
         el-tooltip(
           content='Удалить'
@@ -58,10 +66,10 @@ div
             circle
           )
             template(#icon)
-              Icon(name='ep:delete' mode='svg' style='color: #fff;')
+              Icon(name='ic:baseline-delete' mode='svg' style='color: #fff;')
 
   el-button.w-full.mt-2(@click='addBillRow')
-    Icon.mr-1(name='ep:circle-plus-filled' style='color: green;' mode='svg')
+    Icon.mr-1(name='ic:baseline-add-circle' style='color: green;' mode='svg')
     span Добавить
 </template>
 
