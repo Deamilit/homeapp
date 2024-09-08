@@ -12,7 +12,7 @@ export const isExpiredSession = (sessionLifeTime: number, session: Session) => {
 };
 
 export const getUserBySession = async (event: H3Event): Promise<User | undefined> => {
-  const token = readBearerToken(event);
+  const token = readAuthCookie(event);
 
   if (token === undefined) return;
   const session = await useStorage('session').getItem<Session>(token);

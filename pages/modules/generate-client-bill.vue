@@ -16,6 +16,7 @@
           
       el-button(
         v-if='savedId'
+        @click='() => { savedId = null; save(); }'
         :loading='saveStatus === "pending"'
         :disabled='saveStatus === "pending"'
         type='primary'

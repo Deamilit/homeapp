@@ -22,14 +22,11 @@ type Body = {
   currency: 'usd' | 'ars';
 };
 
-const timer = (t: number) => new Promise((res) => setTimeout(res, t));
-
 export default defineEventHandler(async (event) => {
   const data = await readBody<Body>(event);
   const user = await getUserBySession(event);
+  console.log(getRequestHeaders(event))
   const idToUpdate = getQuery(event).id as string | undefined;
-
-  await timer(2500);
 
   if (idToUpdate !== undefined) {
     const existItem = await useStorage('client-bill').hasItem(idToUpdate);
