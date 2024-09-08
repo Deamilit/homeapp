@@ -31,7 +31,7 @@
     )
       Icon.cursor-pointer(
         v-loading='foodVariantsStatus === "pending"'
-        name="ep:refresh-right"
+        name="ic:baseline-refresh"
         @click='refreshFoodVairants'
       ) 
 
