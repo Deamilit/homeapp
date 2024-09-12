@@ -25,7 +25,6 @@ type Body = {
 export default defineEventHandler(async (event) => {
   const data = await readBody<Body>(event);
   const user = await getUserBySession(event);
-  console.log(getRequestHeaders(event))
   const idToUpdate = getQuery(event).id as string | undefined;
 
   if (idToUpdate !== undefined) {

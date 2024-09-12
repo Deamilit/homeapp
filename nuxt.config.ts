@@ -32,7 +32,7 @@ export default defineNuxtConfig({
     notionProductsDatabaseId: process.env.NUXT_NOTION_PRODUCTS_DATABASE_ID,
     notionDishesDatabaseId: process.env.NUXT_NOTION_DISHES_DATABASE_ID,
     logsDir: join(rootDir, './logs'),
-    dataDir: join(rootDir, './.data')
+    dataDir: join(rootDir, './.data'),
   },
   app: {
     head: {
@@ -56,8 +56,13 @@ export default defineNuxtConfig({
         imports: ['sortBy'],
       },
       {
-        from: 'fp-ts/Record',
-        imports: ['lookup'],
+        from: 'fp-ts/ReadonlyRecord',
+        imports: [
+          {
+            name: 'map',
+            as: 'mapRecord',
+          },
+        ],
       },
       {
         from: 'fp-ts/Option',
@@ -100,7 +105,7 @@ export default defineNuxtConfig({
       },
       {
         from: 'fp-ts-std/ReadonlyRecord',
-        imports: ['pick']
+        imports: ['pick'],
       },
       {
         from: 'fp-ts-std/Function',

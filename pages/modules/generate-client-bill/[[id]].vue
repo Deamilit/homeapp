@@ -1,39 +1,46 @@
 <template lang="pug">
 .pb-5
-  .flex.justify-end.items-center.gap-6
-    el-button-group
-      el-button(
-        :loading='saveStatus === "pending"'
-        :disabled='saveStatus === "pending"'
-        type='primary'
-        @click='save'
-      ) 
-        span(v-if='savedId') Перезаписать
-        span(v-else) Сохранить
-        template(#icon)
-          Icon(v-if='savedId' name='ic:baseline-save-as' mode='svg')
-          Icon(v-else name='ic:baseline-save' mode='svg')
-          
-      el-button(
-        v-if='savedId'
-        @click='() => { savedId = null; save(); }'
-        :loading='saveStatus === "pending"'
-        :disabled='saveStatus === "pending"'
-        type='primary'
-      ) 
-        span Сохранить как новое
-        template(#icon)
-          Icon(name='ic:baseline-post-add' mode='svg')
+  .flex.justify-between.items-center.gap-6.mb-6
+    .flex.items-center.gap-4
+      NuxtLink(to='/modules/generate-client-bill/history')
+        el-button 
+          span История
+          template(#icon)
+            Icon(name='ic:baseline-archive' mode="svg")
+    .flex.items-center.gap-4
+      el-button-group
+        el-button(
+          :loading='saveStatus === "pending"'
+          :disabled='saveStatus === "pending"'
+          type='primary'
+          @click='save'
+        ) 
+          span(v-if='savedId') Перезаписать
+          span(v-else) Сохранить
+          template(#icon)
+            Icon(v-if='savedId' name='ic:baseline-save-as' mode='svg')
+            Icon(v-else name='ic:baseline-save' mode='svg')
+            
+        el-button(
+          v-if='savedId'
+          @click='() => { savedId = null; save(); }'
+          :loading='saveStatus === "pending"'
+          :disabled='saveStatus === "pending"'
+          type='primary'
+        ) 
+          span Сохранить как новое
+          template(#icon)
+            Icon(name='ic:baseline-post-add' mode='svg')
 
-    el-tooltip(
-      content="Обновить данные"
-      :show-after='500'
-    )
-      Icon.cursor-pointer(
-        v-loading='foodVariantsStatus === "pending"'
-        name="ic:baseline-refresh"
-        @click='refreshFoodVairants'
-      ) 
+      el-tooltip(
+        content="Обновить данные"
+        :show-after='500'
+      )
+        Icon.cursor-pointer(
+          v-loading='foodVariantsStatus === "pending"'
+          name="ic:baseline-refresh"
+          @click='refreshFoodVairants'
+        ) 
 
   el-tabs(v-model='tab')
     el-tab-pane(label='Ввод' name='input')
@@ -90,6 +97,8 @@
 </template>
 
 <script lang="ts" setup>
+const route = useRoute();
+
 const sortFoodByName = sortBy([
   contramap((x: { name: string }) => x.name)(stringOrd),
 ]);
@@ -108,18 +117,37 @@ const {
     ),
 });
 
+// TODO clear unused fields
+const { data: form, execute: loadBill } = useFetch(
+  '/api/modules/generate-client-bill/bill',
+  {
+    immediate: false,
+    default: () => ({
+      title: '',
+      exchangeRate: 0,
+      workTime: 0,
+      workPrice: 9,
+      products: [],
+      dishes: [],
+      currency: 'usd',
+    }),
+    pick: [
+      'title',
+      'exchangeRate',
+      'workTime',
+      'workPrice',
+      'products',
+      'dishes',
+      'currency',
+    ],
+    onRequest({ options }) {
+      if (route.params.id === '') return;
+      options.params = { id: route.params.id };
+    },
+  }
+);
+
 const isArsCurrency = ref(false);
-
-const form = ref({
-  title: '',
-  exchangeRate: 0,
-  workTime: 0,
-  workPrice: 9,
-  products: [],
-  dishes: [],
-  currency: 'usd',
-});
-
 watch(isArsCurrency, (newIsArsCurrency) => {
   form.value.currency = newIsArsCurrency ? 'ars' : 'usd';
 });
@@ -138,6 +166,7 @@ const {
   },
   onResponse() {
     ElMessage.success('Запись успешно сохранена');
+
   },
   onRequest({ options }) {
     if (savedId.value) {
@@ -145,6 +174,11 @@ const {
     }
   },
 });
+
+if (route.params.id !== '') {
+  loadBill();
+  savedId.value = route.params.id as string;
+}
 
 const tab = ref<'input' | 'preview'>('input');
 </script>

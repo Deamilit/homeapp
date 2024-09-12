@@ -8,3 +8,8 @@ html
 .main-container
   @include centered-container($max-content-width)
   @include padding-x($container-padding)
+
+.modules-container
+  display: grid
+  gap: 40px
+  grid-template-columns: repeat(auto-fit, minmax(0, $max-card-width))
