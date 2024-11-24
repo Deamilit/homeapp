@@ -11,3 +11,6 @@ export const ceilTo =
     const factor = Math.pow(10, precision);
     return Math.ceil(x * factor) / factor;
   };
+
+export const roundToHalf = (x: number) =>
+  x % 1 > 0.5 ? Math.ceil(x) : ceilTo(1)(Math.floor(x) + 0.5);

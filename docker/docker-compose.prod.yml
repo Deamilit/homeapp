@@ -1,0 +1,9 @@
+services:
+  homeapp:
+    image: homeapp:latest
+    env_file: .env
+    volumes:
+      - /var/homeapp/log:/src/logs
+      - /var/homeapp/data:/src/.data
+    ports:
+      - "80:3000"

@@ -5,9 +5,12 @@ const rootDir = fileURLToPath(dirname(import.meta.url));
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
+  future: {
+    compatibilityVersion: 4
+  },
   extends: ['./layers/auth'],
   compatibilityDate: '2024-04-03',
-  devtools: { enabled: true },
+  devtools: { enabled: false },
   modules: [
     '@nuxt/icon',
     '@element-plus/nuxt',
@@ -31,7 +34,7 @@ export default defineNuxtConfig({
     notionKey: process.env.NUXT_NOTION_KEY,
     notionProductsDatabaseId: process.env.NUXT_NOTION_PRODUCTS_DATABASE_ID,
     notionDishesDatabaseId: process.env.NUXT_NOTION_DISHES_DATABASE_ID,
-    logsDir: join(rootDir, './logs'),
+    logsDir: join(rootDir, './.logs'),
     dataDir: join(rootDir, './.data'),
   },
   app: {
@@ -45,7 +48,7 @@ export default defineNuxtConfig({
     presets: [
       {
         from: 'fp-ts/function',
-        imports: ['flow', 'pipe', 'constant', 'identity'],
+        imports: ['flow', 'pipe', 'constant'],
       },
       {
         from: 'fp-ts/ReadonlyArray',

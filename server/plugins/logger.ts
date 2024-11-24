@@ -1,4 +1,4 @@
-import { createLogger, format } from 'winston';
+import { createLogger, format, type Logger } from 'winston';
 import DailyRotateFile from 'winston-daily-rotate-file';
 
 export default defineNitroPlugin((nitroApp) => {

@@ -41,10 +41,11 @@ export default defineEventHandler(async (event) => {
     auth: config.notionKey,
   });
 
-  const queries = await [
+  const queries = [
     config.notionProductsDatabaseId,
     config.notionDishesDatabaseId,
   ].map((id) => notion.databases.query({ database_id: id }));
+
   const responses = await Promise.all(queries);
 
   const products: readonly Product[] = responses[0].results

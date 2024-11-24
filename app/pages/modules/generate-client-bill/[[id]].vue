@@ -77,11 +77,13 @@
 
         ModulesGenerateClientBillProductsInput.mt-8(
           :products='foodVariants.products'
+          :init-data='form.products'
           @update='form.products = $event'
         )
 
         ModulesGenerateClientBillDishesInput.mt-6(
           :dishes='foodVariants.dishes'
+          :init-data='form.dishes'
           @update='form.dishes = $event'
         )
         
@@ -118,7 +120,16 @@ const {
 });
 
 // TODO clear unused fields
-const { data: form, execute: loadBill } = useFetch(
+const form = ref({
+  title: '',
+  exchangeRate: 0,
+  workTime: 0,
+  workPrice: 9,
+  products: [],
+  dishes: [],
+  currency: 'usd',
+})
+const { execute: loadBill } = useFetch(
   '/api/modules/generate-client-bill/bill',
   {
     immediate: false,
@@ -144,6 +155,9 @@ const { data: form, execute: loadBill } = useFetch(
       if (route.params.id === '') return;
       options.params = { id: route.params.id };
     },
+    transform(x: any) {
+      form.value = x;
+    }
   }
 );
 

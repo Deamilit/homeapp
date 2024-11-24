@@ -72,23 +72,32 @@ const exchangeRate = toRef(() => props.exchangeRate);
 const { ars: productsTotalArs, usd: productsTotalUsd } = useTableTotal({
   target: toRef(() => props.products),
   exchangeRate,
-  precision: 0,
+  precision: 2,
 });
 
 const { ars: dishesTotalArs, usd: dishesTotalUsd } = useTableTotal({
   target: toRef(() => props.dishes),
   exchangeRate,
-  precision: 0,
+  precision: 2,
 });
 
-const total = computed(() =>
-  pipe(
-    [productsTotalUsd.value, dishesTotalUsd.value, work.value?.cost],
-    map(fromNullable),
-    compact,
-    sum,
-    ceilTo(0)
-  )
+const total = computed(
+  () => {
+    const totalIngridients = roundTo(0)(
+      productsTotalUsd.value + dishesTotalUsd.value
+    );
+
+    return work.value?.cost !== undefined
+      ? totalIngridients + work.value?.cost
+      : totalIngridients;
+  }
+  // pipe(
+  //   [productsTotalUsd.value, dishesTotalUsd.value, work.value?.cost],
+  //   map(fromNullable),
+  //   compact,
+  //   sum,
+  //   roundTo(0)
+  // )
 );
 
 type TotalTable = {
@@ -104,9 +113,9 @@ const tableData = computed(() =>
     props.dishes.map((x) => Object.assign({}, x, { quantity: x.portions })),
     [
       {
-        price: `${productsTotalArs.value + dishesTotalArs.value} (${
+        price: `${productsTotalArs.value + dishesTotalArs.value} (${roundTo(0)(
           productsTotalUsd.value + dishesTotalUsd.value
-        }$)`,
+        )}$)`,
       },
     ],
     work.value
@@ -120,37 +129,6 @@ const tableData = computed(() =>
       [] as TotalTable[]
     )
 );
-
-interface SummaryMethodProps<P = Product> {
-  columns: TableColumnCtx<P>[];
-  data: P[];
-}
-const getSummary =
-  (name: 'products' | 'dishes') =>
-  ({ columns }: SummaryMethodProps) => {
-    const totalWithUsd = (xArs: number, xUsd: number) =>
-      h('div', [h('div', [xArs]), h('div', [`(${xUsd} $)`])]);
-
-    const [totalArs, totalUsd] =
-      name === 'products'
-        ? [productsTotalArs.value, productsTotalUsd.value]
-        : [dishesTotalArs.value, dishesTotalUsd.value];
-
-    return columns.map((column) => {
-      switch (column.property) {
-        case 'name':
-          return 'Итого';
-        case 'price':
-          const result =
-            props.currency === 'ars' || props.exchangeRate === undefined
-              ? totalArs
-              : totalWithUsd(totalArs, totalUsd);
-          return result;
-        default:
-          return '';
-      }
-    });
-  };
 
 // watch(
 //   () => Object.entries(props),

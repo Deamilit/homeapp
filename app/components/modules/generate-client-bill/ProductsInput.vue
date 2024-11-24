@@ -93,16 +93,19 @@ type Product = {
 
 interface Props {
   products: Product[];
+  initData: Product[];
 }
 
 const props = withDefaults(defineProps<Props>(), {
   products: () => [],
+  initData: () => []
 });
 const emit = defineEmits<{
   update: [bill: readonly { name: string; weight?: number; price: number }[]];
 }>();
 
 const products = toRef(() => props.products);
+const initData = toRef(() => props.initData);
 const { productNamesOptions } = useProducts(products);
 const {
   billRaw,
@@ -111,7 +114,7 @@ const {
   removeBillRow,
   moveBillRowForward,
   moveBillRowBack,
-} = useBillTable(products);
+} = useBillTable(products, initData);
 
 // Composables
 
@@ -129,7 +132,7 @@ function useProducts(products: Ref<Product[]>) {
   };
 }
 
-function useBillTable(products: Ref<Product[]>) {
+function useBillTable(products: Ref<Product[]>, initData: Ref<Product[]>) {
   type ProductRow = {
     name: string;
     weight: number;
@@ -152,6 +155,7 @@ function useBillTable(products: Ref<Product[]>) {
     remove: removeBillRow,
     moveForward: moveBillRowForward,
     moveBack: moveBillRowBack,
+  // } = listCrud(initData.value, {
   } = listCrud([], {
     getEmpty: emptyBillRow,
   });

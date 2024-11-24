@@ -5,6 +5,9 @@ const defaultTokenLifeTime = 60 * 60 * 24 * 7; // 1 week
 const currentDir = dirname(fileURLToPath(import.meta.url));
 
 export default defineNuxtConfig({
+  future: {
+    compatibilityVersion: 4,
+  },
   modules: ['@sidebase/nuxt-auth'],
   auth: {
     baseURL: '/api/auth',

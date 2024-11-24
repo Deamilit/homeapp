@@ -82,16 +82,19 @@ type Dish = {
 
 type Props = {
   dishes?: Dish[];
+  initData?: Dish[];
 };
 
 const props = withDefaults(defineProps<Props>(), {
   dishes: () => [] as Dish[],
+  initData: () => [] as Dish[]
 });
 const emit = defineEmits<{
   update: [bill: readonly Dish[]];
 }>();
 
 const dishes = toRef(() => props.dishes);
+const initData = toRef(() => props.initData);
 const { dishesNamesOptions } = useDishes(dishes);
 const {
   billRaw,
@@ -100,7 +103,7 @@ const {
   removeBillRow,
   moveBillRowBack,
   moveBillRowForward,
-} = useBillTable(dishes);
+} = useBillTable(dishes, initData);
 
 // Composables
 
@@ -118,7 +121,7 @@ function useDishes(dishes: Ref<Dish[]>) {
   };
 }
 
-function useBillTable(dishes: Ref<Dish[]>) {
+function useBillTable(dishes: Ref<Dish[]>, initData: Ref<Dish[]>) {
   const getEmpty = () => ({
     name: '',
     portions: 1,
@@ -131,6 +134,7 @@ function useBillTable(dishes: Ref<Dish[]>) {
     moveForward: moveBillRowForward,
     moveBack: moveBillRowBack,
   } = listCrud([], {
+  // } = listCrud(initData.value, {
     getEmpty,
   });
 
