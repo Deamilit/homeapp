@@ -19,14 +19,30 @@ div
 </template>
 
 <script lang="ts" setup>
-const { data: bills } = useFetch('/api/modules/generate-client-bill/bills', {
-  default: () => [],
-  transform: (xs) =>
-    pipe(
-      xs,
-      map((x) => Object.assign({}, x, { date: timestampToDate(x.timestamp) }))
-    ),
-});
+const { data: bills } = useFetch(
+  '/api/modules/generate-client-bill/bills',
+  {
+    default: () => [],
+    transform: (xs) =>
+      pipe(
+        xs,
+        map((x) =>
+          Object.assign({}, x, {
+            date: timestampToDate(x.timestamp),
+          })
+        ),
+        (xs) =>
+          xs
+            .slice()
+            .sort(
+              (
+                { timestamp: timestamp1 },
+                { timestamp: timestamp2 }
+              ) => timestamp2 - timestamp1
+            )
+      ),
+  }
+)
 </script>
 
 <style lang="sass" scoped></style>

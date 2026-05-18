@@ -155,8 +155,7 @@ function useBillTable(products: Ref<Product[]>, initData: Ref<Product[]>) {
     remove: removeBillRow,
     moveForward: moveBillRowForward,
     moveBack: moveBillRowBack,
-  // } = listCrud(initData.value, {
-  } = listCrud([], {
+  } = listCrud(initData.value, {
     getEmpty: emptyBillRow,
   });
 

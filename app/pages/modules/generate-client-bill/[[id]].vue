@@ -125,7 +125,7 @@ const form = ref({
   exchangeRate: 0,
   workTime: 0,
   workPrice: 9,
-  products: [],
+  products: Array.from({ length: 10 }).map(() => ({name: '', price: 0})),
   dishes: [],
   currency: 'usd',
 })

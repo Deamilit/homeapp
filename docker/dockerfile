@@ -11,7 +11,7 @@ WORKDIR /src
 # Build
 FROM base AS build
 
-COPY --link package.json yarn.lock .
+COPY --link package.json yarn.lock ./
 RUN yarn install
 
 COPY --link . .

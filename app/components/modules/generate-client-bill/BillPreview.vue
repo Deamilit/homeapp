@@ -59,6 +59,19 @@ const props = withDefaults(defineProps<Props>(), {
   currency: 'usd',
 });
 
+const roundByLari = (x: number) => {
+  const integer = Math.floor(x);
+  const decimal = x - integer;
+
+  if (decimal < 0.2) {
+    return integer;
+  } else if (decimal < 0.7) {
+    return integer + 0.5;
+  } else {
+    return integer + 1;
+  }
+}
+
 const previewContainer = ref<HTMLElement | null>(null);
 const imageUrl = ref('');
 
@@ -83,7 +96,7 @@ const { ars: dishesTotalArs, usd: dishesTotalUsd } = useTableTotal({
 
 const total = computed(
   () => {
-    const totalIngridients = roundTo(0)(
+    const totalIngridients = roundByLari(
       productsTotalUsd.value + dishesTotalUsd.value
     );
 
@@ -113,7 +126,7 @@ const tableData = computed(() =>
     props.dishes.map((x) => Object.assign({}, x, { quantity: x.portions })),
     [
       {
-        price: `${productsTotalArs.value + dishesTotalArs.value} (${roundTo(0)(
+        price: `${productsTotalArs.value + dishesTotalArs.value} (${roundByLari(
           productsTotalUsd.value + dishesTotalUsd.value
         )}$)`,
       },
